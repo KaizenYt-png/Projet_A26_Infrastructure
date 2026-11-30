@@ -1,0 +1,12 @@
+# /etc/logrotate.d/edutech — rotation des journaux d'audit EduTech
+# (les journaux des conteneurs sont rotés par Docker : voir docker/daemon.json)
+/var/log/edutech/*.log {
+    weekly
+    rotate 12            # 12 semaines d'historique (traçabilité d'audit)
+    compress
+    delaycompress
+    missingok
+    notifempty
+    create 0640 root adm
+    dateext
+}
