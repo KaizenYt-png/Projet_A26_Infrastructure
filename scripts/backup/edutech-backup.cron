@@ -1,0 +1,12 @@
+# /etc/cron.d/edutech-backup — installé par scripts/backup/install-backup.sh
+# Sorties redirigées : tout est déjà journalisé dans /var/log/edutech/.
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# m  h  dom mon dow  user  commande
+# Sauvegarde quotidienne à 02h30 (base + volumes)
+30   2  *   *   *    root  /opt/edutech/scripts/backup/backup.sh all >/dev/null 2>&1
+# Test de restauration chaque dimanche à 04h00
+0    4  *   *   0    root  /opt/edutech/scripts/backup/test-restore.sh >/dev/null 2>&1
+# Vérification de santé toutes les 15 minutes
+*/15 *  *   *   *    root  /opt/edutech/scripts/maintenance/healthcheck.sh >/dev/null 2>&1
