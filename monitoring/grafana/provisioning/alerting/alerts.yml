@@ -1,0 +1,190 @@
+# =============================================================================
+# Alertes Grafana provisionnées — seuils critiques EduTech Campus
+#   1. Saturation mémoire       > 90 % pendant 2 min
+#   2. Espace disque faible     < 10 % libre pendant 5 min
+#   3. Arrêt de conteneur       un conteneur applicatif absent (~1,5 min)
+#   4. Cible injoignable        une VM ne répond plus (up == 0) pendant 1 min
+#   5. Sauvegarde trop ancienne aucune sauvegarde réussie depuis 26 h
+#   6. CPU saturé               > 90 % pendant 5 min
+# Visibles dans Grafana : Alerting > Alert rules (dossier EduTech).
+# =============================================================================
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: edutech-critique
+    folder: EduTech
+    interval: 30s
+    rules:
+      # ---------------------------------------------------------------------
+      - uid: edutech-memoire
+        title: Saturation mémoire (> 90 %)
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: 100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [90] }
+        for: 2m
+        noDataState: OK
+        execErrState: Error
+        labels: { severity: critical }
+        annotations:
+          summary: "Mémoire saturée sur {{ $labels.hostname }}"
+          description: "Utilisation mémoire : {{ printf \"%.1f\" $values.A.Value }} %."
+
+      # ---------------------------------------------------------------------
+      - uid: edutech-disque
+        title: Espace disque faible (< 10 % libre)
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: 100 * node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"}
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [10] }
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        labels: { severity: critical }
+        annotations:
+          summary: "Disque presque plein sur {{ $labels.hostname }} ({{ $labels.mountpoint }})"
+          description: "Espace libre : {{ printf \"%.1f\" $values.A.Value }} %."
+
+      # ---------------------------------------------------------------------
+      # On compte les conteneurs applicatifs vus il y a moins de 60 s
+      # (4 attendus). Note : cAdvisor horodate lui-même ses mesures, donc
+      # Prometheus garde la dernière valeur d'un conteneur arrêté pendant
+      # 5 min ; d'où le filtre "time() - container_last_seen < 60".
+      # Aucune donnée (cAdvisor arrêté) => alerte aussi (noDataState: Alerting).
+      - uid: edutech-conteneur
+        title: Arrêt de conteneur applicatif
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 120, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: count(time() - container_last_seen{name=~"edutech-(proxy|portal|api|db)"} < 60) or vector(0)
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [4] }
+        for: 30s
+        noDataState: Alerting
+        execErrState: Error
+        labels: { severity: critical }
+        annotations:
+          summary: "Un conteneur applicatif EduTech est arrêté"
+          description: "{{ $values.A.Value }} conteneur(s) sur 4 en fonctionnement (proxy, portal, api, db)."
+
+      # ---------------------------------------------------------------------
+      - uid: edutech-cible
+        title: Cible de supervision injoignable
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 120, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: up
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [1] }
+        for: 1m
+        noDataState: Alerting
+        execErrState: Error
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.hostname }} ({{ $labels.job }}) ne répond plus"
+          description: "La cible {{ $labels.instance }} est injoignable depuis plus d'une minute."
+
+      # ---------------------------------------------------------------------
+      - uid: edutech-sauvegarde
+        title: Sauvegarde trop ancienne (> 26 h)
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: (time() - edutech_backup_last_success_timestamp_seconds) / 3600
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [26] }
+        for: 5m
+        noDataState: NoData
+        execErrState: Error
+        labels: { severity: warning }
+        annotations:
+          summary: "Aucune sauvegarde réussie récente sur {{ $labels.hostname }}"
+          description: "Dernière sauvegarde réussie il y a {{ printf \"%.0f\" $values.A.Value }} h."
+
+      # ---------------------------------------------------------------------
+      - uid: edutech-cpu
+        title: CPU saturé (> 90 %)
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: 100 * (1 - avg by (hostname) (rate(node_cpu_seconds_total{mode="idle"}[2m])))
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [90] }
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        labels: { severity: warning }
+        annotations:
+          summary: "CPU saturé sur {{ $labels.hostname }}"
+          description: "Utilisation CPU : {{ printf \"%.1f\" $values.A.Value }} %."

@@ -1,0 +1,45 @@
+# =============================================================================
+# Prometheus — cibles de collecte EduTech Campus
+# Adresses : voir docs/architecture.md (plan d'adressage).
+# Flux autorisés par le pare-feu : monitoring (10.10.30.30) -> *:9100 et
+# docker-host:8080 uniquement (docs/flux-matrice.md).
+# =============================================================================
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    site: edutech-campus
+
+scrape_configs:
+  # Prometheus se surveille lui-même
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+        labels: { hostname: monitoring }
+
+  # Métriques système (CPU, mémoire, disque, réseau) de chaque VM
+  - job_name: node
+    static_configs:
+      - targets: ["10.10.30.1:9100"]
+        labels: { hostname: routeur-pare-feu, zone: inter-zone }
+      - targets: ["10.10.30.10:9100"]
+        labels: { hostname: bastion, zone: gestion }
+      - targets: ["10.10.30.30:9100"]
+        labels: { hostname: monitoring, zone: gestion }
+      - targets: ["10.10.20.10:9100"]
+        labels: { hostname: dns-dhcp, zone: lan }
+      - targets: ["10.10.20.20:9100"]
+        labels: { hostname: ldap-samba, zone: lan }
+      - targets: ["10.10.10.20:9100"]
+        labels: { hostname: docker-host, zone: dmz }
+
+  # Métriques des conteneurs (cAdvisor sur le docker-host)
+  - job_name: cadvisor
+    static_configs:
+      - targets: ["10.10.10.20:8080"]
+        labels: { hostname: docker-host, zone: dmz }
+    metric_relabel_configs:
+      # Ne garder que les conteneurs nommés (élimine les cgroups système)
+      - source_labels: [name]
+        regex: ""
+        action: drop
