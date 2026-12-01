@@ -1,0 +1,13 @@
+$TTL    604800
+@       IN      SOA     ns.edutech.local. root.edutech.local. (
+                              2         ; Serial
+                         604800         ; Refresh
+                          86400         ; Retry
+                        2419200         ; Expire
+                         604800 )       ; Negative Cache TTL
+;
+@       IN      NS      ns.edutech.local.
+ns      IN      A       10.10.20.10
+routeur IN      A       10.10.20.1
+ldap    IN      A       10.10.20.20
+bastion IN      A       10.10.30.10
