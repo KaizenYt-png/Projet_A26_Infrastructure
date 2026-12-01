@@ -23,6 +23,12 @@ table inet filter {
 
         # Autoriser le retour du trafic
         ct state established,related accept
+        
+        # Internet -> DMZ (Nginx HTTP/HTTPS)
+        iifname "enp0s10" oifname "enp0s3" tcp dport { 80, 443 } accept
+
+        # Monitoring -> Toutes zones (Node Exporter)
+        iifname "enp0s9" oifname { "enp0s3", "enp0s8" } tcp dport 9100 accept
 
         # Gestion -> DMZ et LAN (SSH pour administrer les serveurs)
         iifname "enp0s9" oifname { "enp0s3", "enp0s8" } tcp dport 22 accept
