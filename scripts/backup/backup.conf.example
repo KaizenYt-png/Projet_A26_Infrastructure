@@ -1,0 +1,38 @@
+# =============================================================================
+# Configuration des sauvegardes EduTech — copier vers /etc/edutech/backup.conf
+# (installé automatiquement par scripts/backup/install-backup.sh, chmod 600)
+# =============================================================================
+
+# Dossier local des archives chiffrées
+BACKUP_DIR=/var/backups/edutech
+
+# Nombre de jours de rétention (les archives plus anciennes sont supprimées)
+RETENTION_DAYS=7
+
+# Phrase de passe GPG (AES-256). Fichier root:root 600, JAMAIS dans git.
+# SANS ELLE, AUCUNE RESTAURATION N'EST POSSIBLE : en garder une copie hors ligne.
+PASSPHRASE_FILE=/etc/edutech/backup.pass
+
+# Dossier contenant docker-compose.yml de la pile applicative
+COMPOSE_DIR=/opt/edutech/docker
+
+# Service compose et identifiants de la base
+DB_SERVICE=db
+DB_NAME=edutech
+DB_ADMIN_USER=edutech_admin
+
+# Volumes Docker à archiver (séparés par des espaces).
+# Le volume de la base est sauvegardé via pg_dump (cohérent à chaud) ;
+# on y ajoute une copie brute pour une restauration complète du volume.
+DOCKER_VOLUMES="edutech_db-data"
+
+# Journal d'audit
+LOG_FILE=/var/log/edutech/backup.log
+
+# Métrique Prometheus (collecteur textfile de node_exporter) : permet de
+# déclencher une alerte Grafana si aucune sauvegarde réussie depuis 26 h.
+METRICS_DIR=/var/lib/node_exporter/textfile_collector
+
+# Copie hors site optionnelle (rsync via SSH), vide = désactivé.
+# Ex. : backup@10.10.30.30:/srv/backups/docker-host
+OFFSITE_TARGET=

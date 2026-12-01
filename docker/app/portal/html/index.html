@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EduTech Campus — Portail</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>EduTech Campus</h1>
+    <p>Plateforme d'apprentissage interactive du réseau collégial</p>
+  </header>
+  <main>
+    <section>
+      <h2>Cours disponibles</h2>
+      <p id="status">Chargement…</p>
+      <table id="courses" hidden>
+        <thead><tr><th>Code</th><th>Titre</th><th>Enseignant</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+  <footer>Servi via Nginx TLS · API Flask · PostgreSQL</footer>
+  <!-- Script externe (pas de JS inline) pour respecter la Content-Security-Policy -->
+  <script src="/app.js"></script>
+</body>
+</html>
