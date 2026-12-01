@@ -1,0 +1,13 @@
+dn: cn=Alice Tremblay,ou=etudiants,dc=edutech,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+cn: Alice Tremblay
+sn: Tremblay
+uid: atremblay
+uidNumber: 10001
+gidNumber: 10001
+homeDirectory: /home/atremblay
+loginShell: /bin/bash
+mail: alice.tremblay@edutech.local
+userPassword: E123

@@ -1,0 +1,11 @@
+dn: ou=personnel,dc=edutech,dc=local
+objectClass: organizationalUnit
+ou: personnel
+
+dn: ou=enseignants,dc=edutech,dc=local
+objectClass: organizationalUnit
+ou: enseignants
+
+dn: ou=etudiants,dc=edutech,dc=local
+objectClass: organizationalUnit
+ou: etudiants
