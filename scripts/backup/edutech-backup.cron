@@ -1,0 +1,2 @@
+# Planification de la sauvegarde EduTech (Tous les jours à 2h00)
+0 2 * * * root /usr/local/bin/backup-ldap-samba.sh >/dev/null 2>&1
