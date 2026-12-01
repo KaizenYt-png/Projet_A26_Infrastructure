@@ -69,6 +69,7 @@ Réseaux VirtualBox :
 - **Services LAN regroupés** : LDAP/Samba/CUPS partagent l'annuaire, la colocation est logique.
 - **Pas de NIC NAT sur les VMs de service** : elles ne sortent pas sur Internet (philosophie zéro confiance). Seul le bastion a un accès sortant, pour les mises à jour.
 
-## 6. Schéma (à produire)
+## 6. Schéma
 
-À insérer :  (généré via draw.io ou Excalidraw à partir du schéma ASCII ci-dessus)
+<img width="437" height="642" alt="Shema drawio" src="https://github.com/user-attachments/assets/96d3205c-d127-461e-a3bd-2ad20a7e1a1c" />
+
