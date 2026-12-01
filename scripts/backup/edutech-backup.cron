@@ -10,3 +10,5 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 0    4  *   *   0    root  /opt/edutech/scripts/backup/test-restore.sh >/dev/null 2>&1
 # Vérification de santé toutes les 15 minutes
 */15 *  *   *   *    root  /opt/edutech/scripts/maintenance/healthcheck.sh >/dev/null 2>&1
+# Planification de la sauvegarde EduTech (Tous les jours à 2h00)
+0 2 * * * root /usr/local/bin/backup-ldap-samba.sh >/dev/null 2>&1
