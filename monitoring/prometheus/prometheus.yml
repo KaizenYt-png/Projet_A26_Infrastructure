@@ -27,9 +27,7 @@ scrape_configs:
       - targets: ["10.10.30.30:9100"]
         labels: { hostname: monitoring, zone: gestion }
       - targets: ["10.10.20.10:9100"]
-        labels: { hostname: dns-dhcp, zone: lan }
-      - targets: ["10.10.20.20:9100"]
-        labels: { hostname: ldap-samba, zone: lan }
+        labels: { hostname: services-lan, zone: lan }
       - targets: ["10.10.10.20:9100"]
         labels: { hostname: docker-host, zone: dmz }
 

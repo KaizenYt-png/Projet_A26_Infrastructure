@@ -67,7 +67,7 @@
               },
               {
                 "color": "green",
-                "value": 7
+                "value": 6
               }
             ]
           },
@@ -81,7 +81,7 @@
         "colorMode": "background",
         "graphMode": "none"
       },
-      "description": "Nombre de cibles Prometheus qui répondent (7 attendues : 6 VMs + cAdvisor)."
+      "description": "Nombre de cibles Prometheus qui répondent (6 attendues : 5 VMs + cAdvisor)."
     },
     {
       "id": 3,
