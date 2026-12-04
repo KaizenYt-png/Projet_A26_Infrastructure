@@ -72,6 +72,8 @@ SRC=~/Projet_A26_Infrastructure/docker
 sudo cp -r $SRC/secrets $SRC/.env /opt/edutech/docker/
 sudo cp -r $SRC/proxy/certs /opt/edutech/docker/proxy/
 cd /opt/edutech/docker
+# Prérequis : l'IP DMZ 10.10.10.20 doit être configurée (netplan), sinon cAdvisor ne démarre pas.
+# /opt/edutech est réservé à root : utiliser sudo docker compose --project-directory /opt/edutech/docker ...
 sudo docker compose up -d --build
 sudo docker compose ps                               # tout doit être "healthy"
 ```
