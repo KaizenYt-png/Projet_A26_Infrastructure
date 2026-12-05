@@ -1,0 +1,11 @@
+# 3 échecs en 10 min => bannissement 1 h (journal systemd)
+[sshd]
+enabled   = true
+backend   = systemd
+port      = ssh
+maxretry  = 3
+findtime  = 10m
+bantime   = 1h
+banaction = nftables-multiport
+# 10.0.3.2 = passerelle NAT VirtualBox (poste hôte) : temporaire, à retirer avec la carte NAT
+ignoreip  = 127.0.0.1/8 10.0.3.2
